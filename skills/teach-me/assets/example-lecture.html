@@ -23,8 +23,9 @@
     padding:12px 18px;margin:18px 0}
   nav b{font-size:14px;color:var(--sub);letter-spacing:.1em}
   nav ol{margin:8px 0 2px;padding-left:22px}
-  nav a{color:var(--ink);text-decoration:none}
-  nav a:hover{color:var(--blue)}
+  nav a{color:var(--ink);text-decoration:none;cursor:pointer;
+    border-bottom:1px dashed transparent}
+  nav a:hover{color:var(--blue);border-bottom-color:var(--blue)}
   h2{font-size:21px;margin:44px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--line)}
   .badge{display:inline-block;font-size:12px;font-weight:600;border-radius:6px;
     padding:1px 8px;margin-left:8px;vertical-align:2px}
@@ -94,20 +95,16 @@
 
 <nav>
   <b>目录</b>
-  <ol>
-    <li><a href="#ch1">全景：变量解决什么问题</a> <span class="badge b-core">核心</span></li>
-    <li><a href="#ch2">变量与赋值：<code>=</code> 不是"等于"</a> <span class="badge b-core">核心</span></li>
-    <li><a href="#cheat">速查表</a></li>
-    <li><a href="#quiz">自测（选做）</a></li>
-  </ol>
+  <!-- 目录由底部 JS 从 h2[id][data-diff] 自动生成 -->
+  <ol></ol>
 </nav>
 
-<h2 id="ch1">一、全景：变量解决什么问题<span class="badge b-core">核心</span></h2>
+<h2 id="ch1" data-diff="core">一、全景：变量解决什么问题<span class="badge b-core">核心</span></h2>
 <p>程序的本质是处理数据：算个账、存个名字、记住一个点击。数据要在程序里"活着"，就得有个地方放、有个名字叫——这就是变量。</p>
 <p>没有变量的话，一段程序只能算完就扔：<code>3 + 5</code> 算出 8，下一行就忘了。有了变量，8 可以存进 <code>result</code>，之后每一行都能继续用它。本文只讲两件事：<b>变量怎么起名</b>，<b>赋值 <code>=</code> 真正做了什么</b>。先讲赋值动作，再讲名字，最后一张速查表收尾。</p>
 <p class="chapter-sum">本章小结：变量 = 给数据起名字，让数据能在程序里被反复使用。</p>
 
-<h2 id="ch2">二、变量与赋值：<code>=</code> 不是"等于"<span class="badge b-core">核心</span></h2>
+<h2 id="ch2" data-diff="core">二、变量与赋值：<code>=</code> 不是"等于"<span class="badge b-core">核心</span></h2>
 
 <div class="box analogy"><b class="tag">💡 类比</b>
   变量像<b>贴了标签的收纳盒</b>：<code>age = 25</code> 是"把 25 这个数放进盒子，盒子上贴着 age 标签"。以后喊 <code>age</code>，就是去盒子里拿那个数。
@@ -223,6 +220,53 @@ print(total)        # 输出仍是 30！total 当时存的是算好的 30，跟 
     var cur = m ? parseInt(m[0], 10) : 0;
     if (e.key === "ArrowRight") root._show(Math.min(cur + 1, root._max));
     if (e.key === "ArrowLeft") root._show(Math.max(cur - 1, 0));
+  });
+})();
+</script>
+<script>
+// —— 目录自动生成 + 锚点显式滚动（不依赖浏览器原生 hash 跳转，兼容各类预览容器）——
+(function () {
+  var navOl = document.querySelector("nav ol");
+  var chapters = document.querySelectorAll("h2[id]");
+  if (navOl) {
+    navOl.innerHTML = "";
+    Array.prototype.forEach.call(chapters, function (h, i) {
+      if (!h.id) h.id = "ch" + (i + 1);
+      var clone = h.cloneNode(true);
+      var badges = clone.querySelectorAll(".badge");
+      Array.prototype.forEach.call(badges, function (b) { b.remove(); });
+      var li = document.createElement("li");
+      var a = document.createElement("a");
+      a.href = "#" + h.id;
+      a.textContent = clone.textContent.replace(/^[一二三四五六七八九十]+、\s*/, "").trim();
+      li.appendChild(a);
+      var diff = h.getAttribute("data-diff");
+      if (diff) {
+        var s = document.createElement("span");
+        s.className = "badge b-" + diff;
+        s.textContent = diff === "core" ? "核心" : diff === "adv" ? "进阶" : "扩展";
+        li.appendChild(document.createTextNode(" "));
+        li.appendChild(s);
+      }
+      navOl.appendChild(li);
+    });
+  }
+  document.addEventListener("click", function (e) {
+    var node = e.target;
+    while (node && node !== document.body) {
+      if (node.tagName === "A" && (node.getAttribute("href") || "").charAt(0) === "#") break;
+      node = node.parentNode;
+    }
+    if (!node || node === document.body) return;
+    var id = decodeURIComponent(node.getAttribute("href").slice(1));
+    var target = document.getElementById(id) ||
+                 Array.prototype.find.call(
+                   document.querySelectorAll('h2[id],h3[id],*[name="' + id + '"]'),
+                   function (el) { return el.id === id || el.getAttribute("name") === id; });
+    if (!target) return;
+    e.preventDefault();
+    target.scrollIntoView(true);   // 立即跳转——学习文档的即时反馈优先于平滑动画
+    if (history.replaceState) history.replaceState(null, "", "#" + id);
   });
 })();
 </script>

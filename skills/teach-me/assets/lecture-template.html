@@ -31,8 +31,9 @@
     padding:12px 18px;margin:18px 0}
   nav b{font-size:14px;color:var(--sub);letter-spacing:.1em}
   nav ol{margin:8px 0 2px;padding-left:22px}
-  nav a{color:var(--ink);text-decoration:none}
-  nav a:hover{color:var(--blue)}
+  nav a{color:var(--ink);text-decoration:none;cursor:pointer;
+    border-bottom:1px dashed transparent}
+  nav a:hover{color:var(--blue);border-bottom-color:var(--blue)}
   /* 章节 */
   h2{font-size:21px;margin:44px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--line)}
   h3{font-size:17px;margin:26px 0 8px}
@@ -120,13 +121,9 @@
 
 <nav>
   <b>目录</b>
-  <ol>
-    <li><a href="#ch1">【全景：这个主题解决什么问题】</a> <span class="badge b-core">核心</span></li>
-    <li><a href="#ch2">【第一个概念】</a> <span class="badge b-core">核心</span></li>
-    <li><a href="#ch3">【第二个概念】</a> <span class="badge b-adv">进阶</span></li>
-    <li><a href="#cheat">速查表</a></li>
-    <li><a href="#quiz">自测（选做）</a></li>
-  </ol>
+  <!-- 目录由底部 JS 从 h2[id][data-diff] 自动生成，手写会被覆盖。
+       只需给每个 <h2> 加 id 和 data-diff（core/adv/ext），章名与徽标自动进目录 -->
+  <ol></ol>
 </nav>
 
 <!-- ══ 第 1 章 · 全景（必须先立住"为什么值得学"） ══ -->
@@ -137,7 +134,7 @@
 <p class="chapter-sum">本章小结：【一句话】。</p>
 
 <!-- ══ 概念章骨架：类比 → 定义 → 成品例子 → 拆解 → 误区（+ 可选图解块） ══ -->
-<h2 id="ch2">二、【第一个概念】<span class="badge b-core">核心</span></h2>
+<h2 id="ch2" data-diff="core">二、【第一个概念】<span class="badge b-core">核心</span></h2>
 
 <div class="box analogy"><b class="tag">💡 类比</b>
   【用读者确定熟悉的领域作映射。类比是钩子，不是定义——边界在哪要说清。】
@@ -173,12 +170,13 @@
 </div>
 <p class="chapter-sum">本章小结：【一句话】。</p>
 
-<h2 id="ch3">三、【第二个概念】<span class="badge b-adv">进阶</span></h2>
+<h2 id="ch3" data-diff="adv">三、【第二个概念】<span class="badge b-adv">进阶</span></h2>
 <p>【按同样骨架写；没有新图就复用文字拆解。】</p>
 <p class="chapter-sum">本章小结：【一句话】。</p>
 
 <!-- ══ 速查表：读者日后回来查的就是这张表 ══ -->
 <h2 id="cheat">四、速查表</h2>
+<!-- 速查表/自测无 data-diff，目录里不带徽标 -->
 <table>
   <tr><th>【概念/命令】</th><th>【一句话要点】</th><th>【易错点】</th></tr>
   <tr><td>【…】</td><td>【…】</td><td>【…】</td></tr>
@@ -250,6 +248,53 @@
     var cur = m ? parseInt(m[0], 10) : 0;
     if (e.key === "ArrowRight") root._show(Math.min(cur + 1, root._max));
     if (e.key === "ArrowLeft")  root._show(Math.max(cur - 1, 0));
+  });
+})();
+</script>
+<script>
+// —— 目录自动生成 + 锚点显式滚动（不依赖浏览器原生 hash 跳转，兼容各类预览容器）——
+(function () {
+  var navOl = document.querySelector("nav ol");
+  var chapters = document.querySelectorAll("h2[id]");
+  if (navOl) {
+    navOl.innerHTML = "";
+    Array.prototype.forEach.call(chapters, function (h, i) {
+      if (!h.id) h.id = "ch" + (i + 1);
+      var clone = h.cloneNode(true);
+      var badges = clone.querySelectorAll(".badge");
+      Array.prototype.forEach.call(badges, function (b) { b.remove(); });
+      var li = document.createElement("li");
+      var a = document.createElement("a");
+      a.href = "#" + h.id;
+      a.textContent = clone.textContent.replace(/^[一二三四五六七八九十]+、\s*/, "").trim();
+      li.appendChild(a);
+      var diff = h.getAttribute("data-diff");
+      if (diff) {
+        var s = document.createElement("span");
+        s.className = "badge b-" + diff;
+        s.textContent = diff === "core" ? "核心" : diff === "adv" ? "进阶" : "扩展";
+        li.appendChild(document.createTextNode(" "));
+        li.appendChild(s);
+      }
+      navOl.appendChild(li);
+    });
+  }
+  document.addEventListener("click", function (e) {
+    var node = e.target;
+    while (node && node !== document.body) {
+      if (node.tagName === "A" && (node.getAttribute("href") || "").charAt(0) === "#") break;
+      node = node.parentNode;
+    }
+    if (!node || node === document.body) return;
+    var id = decodeURIComponent(node.getAttribute("href").slice(1));
+    var target = document.getElementById(id) ||
+                 Array.prototype.find.call(
+                   document.querySelectorAll('h2[id],h3[id],*[name="' + id + '"]'),
+                   function (el) { return el.id === id || el.getAttribute("name") === id; });
+    if (!target) return;
+    e.preventDefault();
+    target.scrollIntoView(true);   // 立即跳转——学习文档的即时反馈优先于平滑动画
+    if (history.replaceState) history.replaceState(null, "", "#" + id);
   });
 })();
 </script>

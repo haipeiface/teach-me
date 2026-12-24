@@ -4,3 +4,5 @@ dist/
 .tmp*
 __pycache__/
 *.pyc
+.srv/
+.test-ws2/
