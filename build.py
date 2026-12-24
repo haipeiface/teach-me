@@ -66,7 +66,9 @@ def main():
         DIST_INSIDE_PLUGIN / "references" / "pedagogy.md",
         DIST_INSIDE_PLUGIN / "references" / "spaced-repetition.md",
         DIST_INSIDE_PLUGIN / "references" / "visuals.md",
+        DIST_INSIDE_PLUGIN / "references" / "lecture-notes.md",
         DIST_INSIDE_PLUGIN / "assets" / "visual-template.html",
+        DIST_INSIDE_PLUGIN / "assets" / "lecture-template.html",
     ]
     missing = [p for p in required if not p.is_file()]
     if missing:

@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<!-- teach-me 示例讲义：一份最小但完整的成品，供写讲义时模仿结构和口吻。
+     结构 = 标题区 → 目录 → 全景 → 概念章(类比→定义→成品例子→拆解→图解→误区) → 速查表 → 自测(选做) -->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python 变量与赋值 — teach-me 讲义</title>
+<style>
+  :root{
+    --bg:#0f1115; --panel:#171a21; --ink:#e8eaf0; --sub:#9aa3b5; --line:#2a2f3a;
+    --blue:#4da3ff; --orange:#ffb454; --green:#7ee787; --red:#ff6b6b; --purple:#c792ea;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:16px/1.85 system-ui,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif}
+  .wrap{max-width:860px;margin:0 auto;padding:28px 26px 60px}
+  header h1{font-size:26px;margin:0 0 6px;line-height:1.4}
+  .subtitle{color:var(--ink);opacity:.85;margin:0 0 10px}
+  .meta{color:var(--sub);font-size:13.5px;border:1px solid var(--line);
+    border-radius:10px;padding:10px 14px;background:var(--panel);margin:14px 0 4px}
+  nav{border:1px solid var(--line);border-radius:10px;background:var(--panel);
+    padding:12px 18px;margin:18px 0}
+  nav b{font-size:14px;color:var(--sub);letter-spacing:.1em}
+  nav ol{margin:8px 0 2px;padding-left:22px}
+  nav a{color:var(--ink);text-decoration:none}
+  nav a:hover{color:var(--blue)}
+  h2{font-size:21px;margin:44px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+  .badge{display:inline-block;font-size:12px;font-weight:600;border-radius:6px;
+    padding:1px 8px;margin-left:8px;vertical-align:2px}
+  .b-core{color:#0f1115;background:var(--green)}
+  .b-ext{color:#0f1115;background:var(--purple)}
+  p{margin:10px 0}
+  .chapter-sum{color:var(--sub);font-style:italic;border-top:1px dashed var(--line);
+    margin-top:16px;padding-top:8px;font-size:14.5px}
+  .box{border:1px solid var(--line);border-left-width:3px;border-radius:10px;
+    background:var(--panel);padding:12px 16px;margin:14px 0}
+  .box b.tag{display:block;font-size:13px;letter-spacing:.08em;margin-bottom:4px}
+  .analogy{border-left-color:var(--blue)}  .analogy b.tag{color:var(--blue)}
+  .def{border-left-color:var(--green)}     .def b.tag{color:var(--green)}
+  .pitfall{border-left-color:var(--red)}   .pitfall b.tag{color:var(--red)}
+  pre{background:#0b0e13;border:1px solid var(--line);border-radius:10px;
+    padding:14px 16px;overflow-x:auto;font-size:13.5px;line-height:1.6}
+  code{background:#0b0e13;border:1px solid var(--line);border-radius:6px;
+    padding:1px 6px;font-size:90%}
+  pre code{border:0;padding:0;background:none}
+  .stepper{border:1px solid var(--line);border-radius:12px;background:var(--panel);
+    padding:16px 18px;margin:18px 0}
+  .caption{min-height:2.6em;color:var(--ink);margin-bottom:4px}
+  .nodes{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:8px 0}
+  .node{border:2px solid var(--sub);border-radius:10px;padding:8px 14px;text-align:center}
+  .node small{display:block;color:var(--sub);font-size:12.5px}
+  .arrow{color:var(--sub);font-size:20px}
+  [data-step]{display:none}
+  .c-orange{border-color:var(--orange);background:rgba(255,180,84,.12)}
+  .c-green {border-color:var(--green); background:rgba(126,231,135,.10)}
+  .controls{display:flex;gap:10px;align-items:center;margin-top:12px}
+  button{background:var(--blue);color:#08131f;border:0;border-radius:8px;
+    padding:6px 16px;font-size:13.5px;font-weight:600;cursor:pointer}
+  button:disabled{opacity:.35;cursor:default}
+  .step-info{color:var(--sub);font-size:13px}
+  table{border-collapse:collapse;width:100%;margin:14px 0;font-size:14.5px}
+  th,td{border:1px solid var(--line);padding:8px 12px;text-align:left;vertical-align:top}
+  th{color:var(--sub);font-weight:600;background:var(--panel)}
+  .quiz{border:1px solid var(--line);border-radius:12px;background:var(--panel);
+    padding:16px 20px;margin:18px 0}
+  .quiz li{margin:14px 0}
+  details{border:1px solid var(--line);border-radius:8px;margin-top:8px;padding:8px 12px}
+  summary{cursor:pointer;color:var(--blue);font-size:14px}
+  details p{margin:6px 0;font-size:14.5px}
+  footer{margin-top:48px;color:var(--sub);font-size:14px;border-top:1px solid var(--line);padding-top:14px}
+  @media print{
+    :root{--bg:#fff;--panel:#f6f7f9;--ink:#1a1d24;--sub:#5a6270;--line:#d8dce3;
+      --blue:#1d6fd8;--orange:#b06a00;--green:#1a7f3c;--red:#c23b3b;--purple:#7a4fb3}
+    body{background:#fff}
+    pre{background:#f3f4f7}
+    [data-step]{display:'' !important}
+    .controls{display:none}
+    summary{display:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>Python 变量与赋值</h1>
+  <p class="subtitle">搞懂"变量到底是什么"，以及 <code>=</code> 在 Python 里真正做的事。</p>
+  <div class="meta">
+    👤 适用对象：零基础，不需要任何编程经验 · ⏱ 预计 12 分钟 · 📅 2026-12-24 ·
+    标签：<span class="badge b-core">核心</span> 必读 · <span class="badge b-ext">扩展</span> 开眼界
+  </div>
+</header>
+
+<nav>
+  <b>目录</b>
+  <ol>
+    <li><a href="#ch1">全景：变量解决什么问题</a> <span class="badge b-core">核心</span></li>
+    <li><a href="#ch2">变量与赋值：=<code> 不是"等于"</code></a> <span class="badge b-core">核心</span></li>
+    <li><a href="#cheat">速查表</a></li>
+    <li><a href="#quiz">自测（选做）</a></li>
+  </ol>
+</nav>
+
+<h2 id="ch1">一、全景：变量解决什么问题<span class="badge b-core">核心</span></h2>
+<p>程序的本质是处理数据：算个账、存个名字、记住一个点击。数据要在程序里"活着"，就得有个地方放、有个名字叫——这就是变量。</p>
+<p>没有变量的话，一段程序只能算完就扔：<code>3 + 5</code> 算出 8，下一行就忘了。有了变量，8 可以存进 <code>result</code>，之后每一行都能继续用它。本文只讲两件事：<b>变量怎么起名</b>，<b>赋值 <code>=</code> 真正做了什么</b>。先讲赋值动作，再讲名字，最后一张速查表收尾。</p>
+<p class="chapter-sum">本章小结：变量 = 给数据起名字，让数据能在程序里被反复使用。</p>
+
+<h2 id="ch2">二、变量与赋值：<code>=</code> 不是"等于"<span class="badge b-core">核心</span></h2>
+
+<div class="box analogy"><b class="tag">💡 类比</b>
+  变量像<b>贴了标签的收纳盒</b>：<code>age = 25</code> 是"把 25 这个数放进盒子，盒子上贴着 age 标签"。以后喊 <code>age</code>，就是去盒子里拿那个数。
+</div>
+<div class="box def"><b class="tag">📖 定义</b>
+  变量（variable）是一个名字到值的绑定；赋值（assignment）语句 <code>名字 = 表达式</code> 先算右边，再把结果绑定到左边的名字上。所以 <code>=</code> 读作"<b>把右边的值存进左边</b>"，不是数学上的"两边相等"。
+</div>
+
+<p>先看一个完整可运行的例子。把它放进 <code>demo.py</code> 直接运行：</p>
+<pre><code># 完整示例：变量的赋值与重新赋值
+price = 10          # 把 10 存进 price
+count = 3           # 把 3 存进 count
+total = price * count   # 先算右边 10*3=30，再存进 total
+print(total)        # 输出: 30
+
+price = 20          # 重新赋值：盒子里换成 20，旧的 10 被丢弃
+print(total)        # 输出仍是 30！total 当时存的是算好的 30，跟 price 以后无关</code></pre>
+
+<p>逐行拆解最后两行——这是新手最容易懵的点：</p>
+<p><b>第 6 行</b> <code>price = 20</code>：只改了 price 盒子里的东西。好比把一个盒子里的苹果换成橘子，其他盒子不受影响。</p>
+<p><b>第 7 行</b> <code>print(total)</code>：输出 30。因为 <code>total = price * count</code> 执行的那一刻，右边先算成了 30，然后把 30 放进 total。<b>total 和 price 之间没有持续的联系</b>，只是当时复制了结果。</p>
+
+<div class="stepper" data-caps='["点击「下一步」看赋值的执行顺序","第一步：先算右边 price*count，得到 30","第二步：把 30 放进 total 盒子。此后 total 与 price 再无关系","改 price 不影响 total：盒子各自独立"]'>
+  <div class="caption"></div>
+  <div class="nodes">
+    <div class="node" data-step="1"><b>price=10</b><small>旧盒子</small></div>
+    <div class="arrow" data-step="1">×</div>
+    <div class="node c-orange" data-step="2"><b>10×3=30</b><small>先算右边</small></div>
+    <div class="arrow" data-step="2">→</div>
+    <div class="node c-green" data-step="3"><b>total=30</b><small>存入结果</small></div>
+  </div>
+  <div class="controls">
+    <button class="prev">← 上一步</button>
+    <button class="next">下一步 →</button>
+    <span class="step-info"></span>
+  </div>
+</div>
+
+<div class="box pitfall"><b class="tag">⚠ 常见误区</b>
+  "<code>total = price * count</code> 是一条永久的关系，price 改了 total 跟着变"——错。Python 的赋值是<b>当时算一次、存下结果</b>，不是数学公式。想要"跟着变"的关系，那叫函数，后面讲义会讲。
+</div>
+<p class="chapter-sum">本章小结：<code>=</code> 是"算右边、存左边"；变量之间存的是当时的结果，不是永远的关系。</p>
+
+<h2 id="cheat">三、速查表</h2>
+<table>
+  <tr><th>写法</th><th>意思</th><th>易错点</th></tr>
+  <tr><td><code>x = 表达式</code></td><td>先算右边，把结果绑定到名字 x</td><td>不是数学等式；右边先算</td></tr>
+  <tr><td><code>x = 5</code> 之后 <code>x = 8</code></td><td>重新绑定，旧值 5 丢弃</td><td>之前用它算过的结果不会跟着变</td></tr>
+  <tr><td><code>age, name = 25, "Ann"</code></td><td>并行赋值，一次绑两个</td><td>两边数量要相等</td></tr>
+  <tr><td>名字规则</td><td>字母/数字/下划线，数字不开头，区分大小写</td><td><code>Age</code> 和 <code>age</code> 是两个变量</td></tr>
+</table>
+
+<h2 id="quiz">四、自测<span class="badge b-ext">选做</span></h2>
+<div class="quiz">
+  <p><em>以下题目选做，不做也已完成完整学习。想对答案时展开折叠。</em></p>
+  <ol>
+    <li>运行这两行，输出什么？<br><code>x = 3</code><br><code>y = x * 4</code> 之后 <code>x = 100</code>，<code>print(y)</code>
+      <details><summary>看答案与解析</summary>
+        <p><b>答案：</b>12</p>
+        <p><b>为什么：</b><code>y = x * 4</code> 执行时右边先算出 12 并存入 y；此后 x 改成 100 与 y 无关。</p>
+        <p><b>常见错误：</b>以为 y 会跟着变成 400——把赋值当成了永久公式。</p>
+      </details>
+    </li>
+    <li><code>2name = "Tom"</code> 这行能运行吗？为什么？
+      <details><summary>看答案与解析</summary>
+        <p><b>答案：</b>不能，SyntaxError。</p>
+        <p><b>为什么：</b>变量名不能以数字开头——这是 Python 解析器的硬规则。</p>
+        <p><b>常见错误：</b>以为"合法单词就行"；名字规则还有"数字不开头、区分大小写"两条。</p>
+      </details>
+    </li>
+  </ol>
+</div>
+
+<footer>
+  <b>下一步学什么</b>：① 数据类型（数字/字符串/布尔——盒子里能放哪些种类的值）② 输入与输出（让程序和人对话）③ 函数（想要"跟着变"的关系时用它）。
+  讲义存档于 teach-me 学习档案（notes/），有疑问随时回来问；想要复习卡或练习题，对 agent 说一声即可。
+</footer>
+
+</div>
+<script>
+(function () {
+  var steppers = document.querySelectorAll(".stepper");
+  var lastActive = null;
+  steppers.forEach(init);
+  function init(root) {
+    var caps = [];
+    try { caps = JSON.parse(root.getAttribute("data-caps") || "[]"); } catch (e) {}
+    var stepEls = root.querySelectorAll("[data-step]");
+    var max = 0;
+    stepEls.forEach(function (e) { max = Math.max(max, +e.dataset.step); });
+    var cur = 0;
+    function show(n) {
+      cur = n; lastActive = root;
+      stepEls.forEach(function (e) {
+        e.style.display = (+e.dataset.step <= n) ? "" : "none";
+      });
+      root.querySelector(".prev").disabled = (n <= 0);
+      root.querySelector(".next").disabled = (n >= max);
+      root.querySelector(".step-info").textContent =
+        (n === 0) ? (caps[0] || "") : "第 " + n + " / " + max + " 步";
+      if (caps[n]) root.querySelector(".caption").textContent = caps[n];
+    }
+    root.querySelector(".next").addEventListener("click", function () { show(Math.min(cur + 1, max)); });
+    root.querySelector(".prev").addEventListener("click", function () { show(Math.max(cur - 1, 0)); });
+    root._show = show;
+    root._max = max;
+    show(0);
+  }
+  document.addEventListener("keydown", function (e) {
+    var root = lastActive || steppers[0];
+    if (!root || !root._show) return;
+    var m = root.querySelector(".step-info").textContent.match(/\d+/);
+    var cur = m ? parseInt(m[0], 10) : 0;
+    if (e.key === "ArrowRight") root._show(Math.min(cur + 1, root._max));
+    if (e.key === "ArrowLeft") root._show(Math.max(cur - 1, 0));
+  });
+})();
+</script>
+</body>
+</html>

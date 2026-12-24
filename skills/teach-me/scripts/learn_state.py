@@ -116,7 +116,8 @@ def cmd_init(args):
         "# teach-me 学习档案\n\n"
         "这个目录是你的私人学习档案，由 teach-me 技能维护：\n\n"
         "- `state.json` — 全部数据：画像 / 学习路径 / 掌握度 / 记忆卡 / 错题本 / 会话日志\n"
-        "- `visuals/` — 教学用的 HTML 图解（离线可开的双击即看）\n\n"
+        "- `notes/` — 生成的讲义（自包含 HTML，离线双击即看）\n"
+        "- `visuals/` — 独立图解页\n\n"
         "提示：把本目录放进网盘或 git 仓库即可在多台设备间同步学习进度。\n"
         "换个机器时用 `--dir` 指向同步目录，或设置环境变量 TEACH_ME_HOME。\n",
         encoding="utf-8",
@@ -435,14 +436,16 @@ def cmd_log(args):
 
 
 def cmd_open(args):
-    """在默认浏览器打开图解页；裸文件名自动到 visuals/ 下解析。"""
+    """在默认浏览器打开讲义/图解；裸文件名自动到 notes/ 与 visuals/ 下解析。"""
     p = Path(args.file).expanduser()
     if not p.is_absolute() and not p.exists():
-        cand = workspace_dir(args) / "visuals" / args.file
-        if cand.exists():
-            p = cand
+        for sub in ("notes", "visuals"):  # 讲义优先，其次独立图解
+            cand = workspace_dir(args) / sub / args.file
+            if cand.exists():
+                p = cand
+                break
     if not p.exists():
-        die(f"文件不存在: {p}（图解应保存在档案目录的 visuals/ 下）")
+        die(f"文件不存在: {p}（讲义在档案目录 notes/ 下，独立图解在 visuals/ 下）")
     target = p.resolve()
     ok = webbrowser.open(target.as_uri())
     prefix = "✅ 已在浏览器打开" if ok else "⚠️ 未能自动打开，请手动双击"

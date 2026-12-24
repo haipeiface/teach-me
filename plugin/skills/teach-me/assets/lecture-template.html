@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<!-- ═══════════════════════════════════════════════════════════════
+     teach-me 讲义模板
+     用法：复制到 <档案目录>/notes/<topic>-<slug>.html，然后：
+     1. 改标题区：标题 / 一句话简介 / 适用对象与前置知识 / 预计用时
+     2. 改目录（章名 + 难度标签）
+     3. 按骨架写章节：全景 → 概念章(类比→定义→成品例子→拆解→误区) → 速查表 → 自测(选做)
+     4. 内嵌图解：复制"图解块"示例改内容；caps 数组写每步解说
+     5. 自测题用 <details> 折叠，每题含 答案/为什么/常见错误
+     规范见 references/lecture-notes.md；硬性要求：零外部资源、离线可开、打印友好 -->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>【标题】 — teach-me 讲义</title>
+<style>
+  :root{
+    --bg:#0f1115; --panel:#171a21; --ink:#e8eaf0; --sub:#9aa3b5; --line:#2a2f3a;
+    --blue:#4da3ff; --orange:#ffb454; --green:#7ee787; --red:#ff6b6b; --purple:#c792ea;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:16px/1.85 system-ui,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif}
+  .wrap{max-width:860px;margin:0 auto;padding:28px 26px 60px}
+  header h1{font-size:26px;margin:0 0 6px;line-height:1.4}
+  .subtitle{color:var(--ink);opacity:.85;margin:0 0 10px}
+  .meta{color:var(--sub);font-size:13.5px;border:1px solid var(--line);
+    border-radius:10px;padding:10px 14px;background:var(--panel);margin:14px 0 4px}
+  /* 目录 */
+  nav{border:1px solid var(--line);border-radius:10px;background:var(--panel);
+    padding:12px 18px;margin:18px 0}
+  nav b{font-size:14px;color:var(--sub);letter-spacing:.1em}
+  nav ol{margin:8px 0 2px;padding-left:22px}
+  nav a{color:var(--ink);text-decoration:none}
+  nav a:hover{color:var(--blue)}
+  /* 章节 */
+  h2{font-size:21px;margin:44px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+  h3{font-size:17px;margin:26px 0 8px}
+  .badge{display:inline-block;font-size:12px;font-weight:600;border-radius:6px;
+    padding:1px 8px;margin-left:8px;vertical-align:2px}
+  .b-core{color:#0f1115;background:var(--green)}
+  .b-adv{color:#0f1115;background:var(--orange)}
+  .b-ext{color:#0f1115;background:var(--purple)}
+  p{margin:10px 0}
+  .chapter-sum{color:var(--sub);font-style:italic;border-top:1px dashed var(--line);
+    margin-top:16px;padding-top:8px;font-size:14.5px}
+  /* 提示框：类比/定义/例子/误区 */
+  .box{border:1px solid var(--line);border-left-width:3px;border-radius:10px;
+    background:var(--panel);padding:12px 16px;margin:14px 0}
+  .box b.tag{display:block;font-size:13px;letter-spacing:.08em;margin-bottom:4px}
+  .analogy{border-left-color:var(--blue)}  .analogy b.tag{color:var(--blue)}
+  .def{border-left-color:var(--green)}     .def b.tag{color:var(--green)}
+  .example{border-left-color:var(--purple)}.example b.tag{color:var(--purple)}
+  .pitfall{border-left-color:var(--red)}   .pitfall b.tag{color:var(--red)}
+  /* 代码 */
+  pre{background:#0b0e13;border:1px solid var(--line);border-radius:10px;
+    padding:14px 16px;overflow-x:auto;font-size:13.5px;line-height:1.6}
+  code{background:#0b0e13;border:1px solid var(--line);border-radius:6px;
+    padding:1px 6px;font-size:90%}
+  pre code{border:0;padding:0;background:none}
+  /* 图解（与 visuals.md 同一套语义色） */
+  .stepper{border:1px solid var(--line);border-radius:12px;background:var(--panel);
+    padding:16px 18px;margin:18px 0}
+  .caption{min-height:2.6em;color:var(--ink);margin-bottom:4px}
+  .nodes{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:8px 0}
+  .node{border:2px solid var(--sub);border-radius:10px;padding:8px 14px;text-align:center}
+  .node small{display:block;color:var(--sub);font-size:12.5px}
+  .arrow{color:var(--sub);font-size:20px}
+  [data-step]{display:none}
+  .c-orange{border-color:var(--orange);background:rgba(255,180,84,.12)}
+  .c-green {border-color:var(--green); background:rgba(126,231,135,.10)}
+  .c-blue  {border-color:var(--blue);  background:rgba(77,163,255,.10)}
+  .c-red   {border-color:var(--red);   background:rgba(255,107,107,.10)}
+  .controls{display:flex;gap:10px;align-items:center;margin-top:12px}
+  button{background:var(--blue);color:#08131f;border:0;border-radius:8px;
+    padding:6px 16px;font-size:13.5px;font-weight:600;cursor:pointer}
+  button:disabled{opacity:.35;cursor:default}
+  .step-info{color:var(--sub);font-size:13px}
+  svg{max-width:100%;height:auto}
+  /* 速查表 */
+  table{border-collapse:collapse;width:100%;margin:14px 0;font-size:14.5px}
+  th,td{border:1px solid var(--line);padding:8px 12px;text-align:left;vertical-align:top}
+  th{color:var(--sub);font-weight:600;background:var(--panel)}
+  /* 自测（选做） */
+  .quiz{border:1px solid var(--line);border-radius:12px;background:var(--panel);
+    padding:16px 20px;margin:18px 0}
+  .quiz ol{padding-left:22px;margin:8px 0}
+  .quiz li{margin:14px 0}
+  details{border:1px solid var(--line);border-radius:8px;margin-top:8px;padding:8px 12px}
+  summary{cursor:pointer;color:var(--blue);font-size:14px}
+  details p{margin:6px 0;font-size:14.5px}
+  footer{margin-top:48px;color:var(--sub);font-size:14px;border-top:1px solid var(--line);padding-top:14px}
+  /* 打印：转浅色护纸 */
+  @media print{
+    :root{--bg:#fff;--panel:#f6f7f9;--ink:#1a1d24;--sub:#5a6270;--line:#d8dce3;
+      --blue:#1d6fd8;--orange:#b06a00;--green:#1a7f3c;--red:#c23b3b;--purple:#7a4fb3}
+    body{background:#fff}
+    pre{background:#f3f4f7}
+    [data-step]{display:'' !important}   /* 打印时展开全部步骤 */
+    .controls{display:none}
+    details{display:block} details>*{display:block}
+    summary{display:none}                 /* 打印时答案直接可见 */
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>【讲义标题：主题名】</h1>
+  <p class="subtitle">【一句话：这份讲义讲什么、学完能做什么】</p>
+  <div class="meta">
+    👤 适用对象：【假设与前置知识，如"已会 Python 基础函数；不会变量请先学 XXX"】 ·
+    ⏱ 预计【15】分钟 · 📅 【YYYY-MM-DD】 ·
+    标签：<span class="badge b-core">核心</span> 必读 ·
+    <span class="badge b-adv">进阶</span> 选读 ·
+    <span class="badge b-ext">扩展</span> 开眼界
+  </div>
+</header>
+
+<nav>
+  <b>目录</b>
+  <ol>
+    <li><a href="#ch1">【全景：这个主题解决什么问题】</a> <span class="badge b-core">核心</span></li>
+    <li><a href="#ch2">【第一个概念】</a> <span class="badge b-core">核心</span></li>
+    <li><a href="#ch3">【第二个概念】</a> <span class="badge b-adv">进阶</span></li>
+    <li><a href="#cheat">速查表</a></li>
+    <li><a href="#quiz">自测（选做）</a></li>
+  </ol>
+</nav>
+
+<!-- ══ 第 1 章 · 全景（必须先立住"为什么值得学"） ══ -->
+<h2 id="ch1">一、【全景章标题】<span class="badge b-core">核心</span></h2>
+<p>【这个主题解决什么问题？没有它之前人们怎么做、痛在哪？】</p>
+<p>【它在更大图景中的位置；学完你能做什么——给具体场景。】</p>
+<p>【章节地图：本文先讲什么再讲什么，为什么这个顺序。】</p>
+<p class="chapter-sum">本章小结：【一句话】。</p>
+
+<!-- ══ 概念章骨架：类比 → 定义 → 成品例子 → 拆解 → 误区（+ 可选图解块） ══ -->
+<h2 id="ch2">二、【第一个概念】<span class="badge b-core">核心</span></h2>
+
+<div class="box analogy"><b class="tag">💡 类比</b>
+  【用读者确定熟悉的领域作映射。类比是钩子，不是定义——边界在哪要说清。】
+</div>
+<div class="box def"><b class="tag">📖 定义</b>
+  【正式定义，精确表述，术语首现给英文原词。】
+</div>
+
+<p>【先给完整成品例子——代码要能直接跑、推导每步有依据。】</p>
+<pre><code>【完整可运行的例子，注释标出关键行】</code></pre>
+
+<p>【拆解：逐步讲"为什么这么写"。每步只引入一个新点。】</p>
+
+<!-- 图解块：复制此块改内容。caps[0] 为初始文案，之后每步一句解说。
+     颜色语义：橙=当前操作 绿=已完成 蓝=指针/引用 红=移除 -->
+<div class="stepper">
+  <div class="caption"></div>
+  <div class="nodes">
+    <div class="node" data-step="1"><b>【A】</b><small>【说明】</small></div>
+    <div class="arrow" data-step="1">→</div>
+    <div class="node c-orange" data-step="2"><b>【B】</b><small>【当前操作】</small></div>
+    <div class="node c-green" data-step="3"><b>【C】</b><small>【已完成】</small></div>
+  </div>
+  <div class="controls">
+    <button class="prev">← 上一步</button>
+    <button class="next">下一步 →</button>
+    <span class="step-info"></span>
+  </div>
+</div>
+
+<div class="box pitfall"><b class="tag">⚠ 常见误区</b>
+  【新手最容易踩的坑：错误认知是什么 → 为什么会这么想 → 正确的理解是什么。】
+</div>
+<p class="chapter-sum">本章小结：【一句话】。</p>
+
+<h2 id="ch3">三、【第二个概念】<span class="badge b-adv">进阶</span></h2>
+<p>【按同样骨架写；没有新图就复用文字拆解。】</p>
+<p class="chapter-sum">本章小结：【一句话】。</p>
+
+<!-- ══ 速查表：读者日后回来查的就是这张表 ══ -->
+<h2 id="cheat">四、速查表</h2>
+<table>
+  <tr><th>【概念/命令】</th><th>【一句话要点】</th><th>【易错点】</th></tr>
+  <tr><td>【…】</td><td>【…】</td><td>【…】</td></tr>
+  <tr><td>【…】</td><td>【…】</td><td>【…】</td></tr>
+</table>
+
+<!-- ══ 自测（选做）：答案折叠，含 答案→为什么→常见错误 ══ -->
+<h2 id="quiz">五、自测<span class="badge b-ext">选做</span></h2>
+<div class="quiz">
+  <p><em>以下题目选做，不做也已完成完整学习。做完想对答案的话，展开每题下方折叠。</em></p>
+  <ol>
+    <li>【回忆题：覆盖核心章节的基础点】
+      <details><summary>看答案与解析</summary>
+        <p><b>答案：</b>【…】</p>
+        <p><b>为什么：</b>【…】</p>
+        <p><b>常见错误：</b>【…】</p>
+      </details>
+    </li>
+    <li>【应用题：把概念用到新场景】
+      <details><summary>看答案与解析</summary>
+        <p><b>答案：</b>【…】</p>
+        <p><b>为什么：</b>【…】</p>
+        <p><b>常见错误：</b>【…】</p>
+      </details>
+    </li>
+  </ol>
+</div>
+
+<footer>
+  <b>下一步学什么</b>：【1–3 个方向，按推荐顺序。】<br>
+  讲义存档于 teach-me 学习档案（notes/），有疑问随时回来问；想要复习卡或练习题，对 agent 说一声即可。
+</footer>
+
+</div>
+<script>
+// —— 步进控制器：支持一页多个图解块；caps 写在 data-caps（JSON 数组）——
+(function () {
+  var steppers = document.querySelectorAll(".stepper");
+  var lastActive = null;
+  steppers.forEach(function (root) { init(root); });
+  function init(root) {
+    var caps = [];
+    try { caps = JSON.parse(root.getAttribute("data-caps") || "[]"); } catch (e) {}
+    var stepEls = root.querySelectorAll("[data-step]");
+    var max = 0;
+    stepEls.forEach(function (e) { max = Math.max(max, +e.dataset.step); });
+    var cur = 0;
+    function show(n) {
+      cur = n; lastActive = root;
+      stepEls.forEach(function (e) {
+        e.style.display = (+e.dataset.step <= n) ? "" : "none";
+      });
+      root.querySelector(".prev").disabled = (n <= 0);
+      root.querySelector(".next").disabled = (n >= max);
+      root.querySelector(".step-info").textContent =
+        (n === 0) ? (caps[0] || "") : "第 " + n + " / " + max + " 步";
+      if (caps[n]) root.querySelector(".caption").textContent = caps[n];
+    }
+    root.querySelector(".next").addEventListener("click", function () { show(Math.min(cur + 1, max)); });
+    root.querySelector(".prev").addEventListener("click", function () { show(Math.max(cur - 1, 0)); });
+    root._show = show;
+    root._max = max;
+    show(0);
+  }
+  document.addEventListener("keydown", function (e) {
+    var root = lastActive || steppers[0];
+    if (!root || !root._show) return;
+    var m = root.querySelector(".step-info").textContent.match(/\d+/);
+    var cur = m ? parseInt(m[0], 10) : 0;
+    if (e.key === "ArrowRight") root._show(Math.min(cur + 1, root._max));
+    if (e.key === "ArrowLeft")  root._show(Math.max(cur - 1, 0));
+  });
+})();
+</script>
+</body>
+</html>
