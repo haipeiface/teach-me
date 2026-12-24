@@ -1,4 +1,4 @@
-# teach-me 一键安装（Windows PowerShell，直接从 GitHub 下载，无需 clone）
+﻿# teach-me 一键安装（Windows PowerShell，直接从 GitHub 下载，无需 clone）
 # 用法:
 #   irm https://raw.githubusercontent.com/haipeiface/teach-me/main/remote-install.ps1 | iex
 #   或下载后执行: powershell -ExecutionPolicy Bypass -File .\remote-install.ps1 [-TargetParent 目录]

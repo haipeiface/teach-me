@@ -12,6 +12,7 @@ TEACH_ME_HOME 覆盖），主体是 state.json。
 import argparse
 import json
 import os
+import shutil
 import sys
 import webbrowser
 from datetime import date, timedelta
@@ -108,7 +109,11 @@ def cmd_init(args):
     ws = workspace_dir(args)
     p = state_path(ws)
     if p.exists() and not args.force:
-        die(f"{p} 已存在。如需重建请加 --force（会清空全部学习记录！）。")
+        die(f"{p} 已存在。如需重建请加 --force（旧档案会自动备份）。")
+    if p.exists() and args.force:
+        backup = ws / f"state.backup-{today().isoformat()}.json"
+        shutil.copy2(p, backup)
+        out(f"📦 旧档案已备份: {backup.name}")
     st = new_state()
     save_state(ws, st)
     readme = ws / "README.md"

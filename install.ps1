@@ -1,4 +1,4 @@
-# teach-me 技能安装脚本（Windows PowerShell）
+﻿# teach-me 技能安装脚本（Windows PowerShell）
 # 用法:
 #   powershell -ExecutionPolicy Bypass -File .\install.ps1                 # 默认装到 ~\.agents\skills
 #   powershell -ExecutionPolicy Bypass -File .\install.ps1 ~\.zcode\skills # 指定其他技能目录
