@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<!-- teach-me 可视化模板
+     用法：复制本文件到 <档案目录>/visuals/<topic>-<slug>.html，然后：
+     1. 改 <title> 和 <h1>（一句话说明这张图回答什么问题）
+     2. 改 meta 行（主题、日期、本图的图例）
+     3. 把示例卡片的内容换成你的图（六种配方见 references/visuals.md）
+     4. 改 caps 数组：每步一句话解说（下标 0 = 初始状态文案）
+     5. 改"检查理解"问题
+     硬性要求：零外部资源（离线可开）、用户控速（禁自动动画）、每图必验 -->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>【标题：这张图回答什么问题】 — teach-me 图解</title>
+<style>
+  :root{
+    --bg:#0f1115; --panel:#171a21; --ink:#e8eaf0; --sub:#9aa3b5; --line:#2a2f3a;
+    --blue:#4da3ff; --orange:#ffb454; --green:#7ee787; --red:#ff6b6b; --purple:#c792ea;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:16px/1.7 system-ui,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif}
+  header{padding:24px 28px 0;max-width:980px;margin:0 auto}
+  h1{font-size:22px;margin:0 0 6px}
+  .meta{color:var(--sub);font-size:13px;margin-bottom:14px}
+  main{padding:0 28px 40px;max-width:980px;margin:0 auto}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;
+    padding:20px;margin:16px 0}
+  /* —— 语义色：橙=当前操作 绿=完成/正确 蓝=指针/引用 红=移除/错误 紫=扩展 —— */
+  .c-orange{border-color:var(--orange);background:rgba(255,180,84,.12)}
+  .c-green {border-color:var(--green); background:rgba(126,231,135,.10)}
+  .c-blue  {border-color:var(--blue);  background:rgba(77,163,255,.10)}
+  .c-red   {border-color:var(--red);   background:rgba(255,107,107,.10)}
+  .c-purple{border-color:var(--purple);background:rgba(199,146,234,.10)}
+  /* —— 结构图积木 —— */
+  .nodes{display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:10px 0}
+  .node{border:2px solid var(--sub);border-radius:10px;padding:10px 16px;text-align:center;min-width:76px}
+  .node b{font-size:16px}
+  .node small{display:block;color:var(--sub);font-size:13px}
+  .arrow{color:var(--sub);font-size:22px}
+  /* —— 步进控制 —— */
+  [data-step]{display:none}   /* JS 按当前步数显示 ≤n 的元素 */
+  .caption{min-height:2.8em;color:var(--ink);margin-bottom:6px}
+  .controls{display:flex;gap:10px;align-items:center;margin-top:14px}
+  button{background:var(--blue);color:#08131f;border:0;border-radius:8px;
+    padding:8px 20px;font-size:14px;font-weight:600;cursor:pointer}
+  button:disabled{opacity:.35;cursor:default}
+  .step-info{color:var(--sub);font-size:14px}
+  /* —— 检查理解 —— */
+  .quiz{border-left:3px solid var(--orange)}
+  .quiz p{margin:6px 0}
+  code{background:#0b0e13;border:1px solid var(--line);border-radius:6px;
+    padding:2px 6px;font-size:90%}
+</style>
+</head>
+<body>
+<header>
+  <h1>【图的标题：一句话说明这张图回答什么问题】</h1>
+  <div class="meta">teach-me 图解 · 主题：【topic】 · 【YYYY-MM-DD】 ·
+    图例：橙=当前操作 绿=已完成 蓝=指针/引用 红=移除</div>
+</header>
+<main>
+
+  <!-- ═══ 步进示例卡片：把里面的内容换成你的图 ═══ -->
+  <div class="card">
+    <div class="caption" id="caption">点击「下一步」开始</div>
+
+    <!-- 每个带 data-step 的元素会在第 n 步出现；每步新增 ≤3 个元素 -->
+    <div class="nodes">
+      <div class="node" data-step="1"><b>5</b><small>队头</small></div>
+      <div class="arrow" data-step="1">→</div>
+      <div class="node c-orange" data-step="2"><b>3</b><small>当前比较</small></div>
+      <div class="node c-green" data-step="3"><b>3</b><small>已就位</small></div>
+    </div>
+
+    <div class="controls">
+      <button id="prev">← 上一步</button>
+      <button id="next">下一步 →</button>
+      <span class="step-info" id="info"></span>
+    </div>
+  </div>
+
+  <!-- ═══ 每图必验：问题要逼用户用上图里的信息 ═══ -->
+  <div class="card quiz">
+    <strong>检查理解</strong>
+    <p>① 【对着图回答的问题，例如：第 2 步时橙色节点为什么被标记？】</p>
+    <p>② 【变化推演题，例如：如果把 X 改成 Y，图中哪一步会不同？】</p>
+  </div>
+
+</main>
+<script>
+// —— 步进控制器（模板内置，一般不用改）——
+// caps[0] 是初始文案；caps[n] 是第 n 步的一句话解说
+(function () {
+  var caps = [
+    "点击「下一步」开始",
+    "【第 1 步解说】",
+    "【第 2 步解说】",
+    "【第 3 步解说】"
+  ];
+  var cur = 0;
+  var stepEls = document.querySelectorAll("[data-step]");
+  var max = 0;
+  stepEls.forEach(function (e) { max = Math.max(max, +e.dataset.step); });
+
+  function show(n) {
+    cur = n;
+    stepEls.forEach(function (e) {
+      e.style.display = (+e.dataset.step <= n) ? "" : "none";
+    });
+    document.getElementById("prev").disabled = (n <= 0);
+    document.getElementById("next").disabled = (n >= max);
+    document.getElementById("info").textContent =
+      (n === 0) ? "就绪" : "第 " + n + " / " + max + " 步";
+    document.getElementById("caption").textContent = caps[n] || "";
+  }
+  document.getElementById("next").addEventListener("click", function () { show(Math.min(cur + 1, max)); });
+  document.getElementById("prev").addEventListener("click", function () { show(Math.max(cur - 1, 0)); });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowRight") show(Math.min(cur + 1, max));
+    if (e.key === "ArrowLeft")  show(Math.max(cur - 1, 0));
+  });
+  show(0);
+})();
+</script>
+</body>
+</html>

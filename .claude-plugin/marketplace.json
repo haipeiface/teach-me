@@ -1,0 +1,19 @@
+{
+  "name": "haipeiface-skills",
+  "plugins": [
+    {
+      "name": "teach-me",
+      "source": "./plugin",
+      "version": "0.3.0",
+      "description": "Personal tutor skill: diagnose first, teach through six modes (explain/Socratic/Feynman/drill/quiz/review), generate self-contained interactive HTML diagrams for visual understanding, persist learner profile, mistake notebook and SM-2 spaced repetition.",
+      "displayName": "Teach Me · Personal Tutor",
+      "displayName_i18n": {
+        "zh-CN": "私教 · 教我学"
+      },
+      "description_i18n": {
+        "zh-CN": "私人导师技能：先诊断水平再教学，六种教学模式（讲解/苏格拉底/费曼/刷题/测验/复习），生成交互式 HTML 图解辅助理解，持久化学习档案、错题本与 SM-2 间隔复习计划。"
+      },
+      "category": "productivity"
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+# 构建同步产物之外的本地产物
+dist/
+.test-ws/
+.tmp*
+__pycache__/
+*.pyc
