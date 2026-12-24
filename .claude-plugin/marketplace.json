@@ -4,7 +4,7 @@
     {
       "name": "teach-me",
       "source": "./plugin",
-      "version": "0.4.0",
+      "version": "0.4.1",
       "description": "Personal tutor skill: diagnose first, teach through six modes (explain/Socratic/Feynman/drill/quiz/review), generate self-contained interactive HTML diagrams for visual understanding, persist learner profile, mistake notebook and SM-2 spaced repetition.",
       "displayName": "Teach Me · Personal Tutor",
       "displayName_i18n": {
